@@ -22,12 +22,11 @@ export default function Navbar() {
       <div className="container mx-auto flex items-center justify-between gap-4 px-6 py-4">
         <Link href="/" className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-3xl bg-gradient-to-br from-[color:var(--accent-gold)] to-[color:var(--accent-purple)] shadow-lg shadow-[rgba(201,169,110,0.25)]">
-            <Sparkles className="h-5 w-5 text-black" />
+            <Sparkles className="h-6 w-6 text-black" />
           </div>
           <div>
-            <p className="text-[0.7rem] uppercase tracking-[0.35em] text-[color:var(--accent-pink)]">Army Bomb BTS</p>
-            <p className="text-base font-semibold" style={{ fontFamily: 'var(--font-sora), sans-serif' }}>
-              Personal Shopper
+            <p className="text-[0.75rem] uppercase tracking-[0.35em] bg-gradient-to-r from-[color:var(--accent-gold)] via-[color:var(--accent-pink)] to-[color:var(--accent-purple)] bg-clip-text text-transparent">
+              LIGHTSTICK BTS VER.4
             </p>
           </div>
         </Link>

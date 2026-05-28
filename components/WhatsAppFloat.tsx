@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 
 const WHATSAPP_GROUPS: Record<string, { label: string; url: string }> = {
   peru: { label: 'ARMY PERÚ', url: 'https://chat.whatsapp.com/HXqzQToJt3O0TmjaNTOq3K' },
-  chile: { label: 'ARMY CHILE', url: 'https://chat.whatsapp.com/K6U3hon8yCK3bJzC4Phlp' },
+  chile: { label: 'ARMY CHILE', url: 'https://chat.whatsapp.com/K6U3hon8yCK3b5ZiC4Phlp' },
   argentina: { label: 'ARMY ARGENTINA', url: 'https://chat.whatsapp.com/JLfc5fTo6PIIF1Sq0P2cz1' },
   colombia: { label: 'ARMY COLOMBIA', url: 'https://chat.whatsapp.com/Fv8xuLI01pSGKmeEPf61X4' }
 }

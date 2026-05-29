@@ -7,7 +7,7 @@ export default function JsonLdHome({ reviews = [] as Review[] }: { reviews?: Rev
   const productImage = `${SITE_URL}${SITE_INFO.productImage}`
   const shippingPrice = FIXED_COSTS.internationalShipping.toFixed(2)
   const subtotalPrice = FIXED_COSTS.internationalShipping + FIXED_COSTS.serviceFee + 35
-  const totalPrice = subtotalPrice * 1.05
+  const totalPrice = parseFloat((subtotalPrice * 1.05).toFixed(2))
   const reviewCount = Math.max(reviews.length, SITE_INFO.reviewCount)
   const ratingValue = SITE_INFO.ratingValue
 
@@ -78,14 +78,14 @@ export default function JsonLdHome({ reviews = [] as Review[] }: { reviews?: Rev
 offers: {
        '@type': 'AggregateOffer',
        priceCurrency: 'USD',
-       lowPrice: '108.68',
+       lowPrice: totalPrice.toFixed(2),
        highPrice: '159.08',
        offerCount: countriesArray.length,
        offers: countriesArray.map((c) => ({
          '@type': 'Offer',
          url: `${SITE_URL}/${c.country.toLowerCase().replace('ú', 'u').replace('é', 'e')}`,
          priceCurrency: 'USD',
-         price: '108.68',
+         price: totalPrice.toFixed(2),
         availability: 'https://schema.org/InStock',
         itemCondition: 'https://schema.org/NewCondition',
         areaServed: { '@type': 'Country', name: c.country, identifier: c.countryCode }

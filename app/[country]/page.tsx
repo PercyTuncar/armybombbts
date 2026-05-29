@@ -70,7 +70,7 @@ export default function CountryPage({ params }: { params: Promise<{ country: str
 
               <div className="space-y-4">
 <div className="text-4xl md:text-5xl font-bold text-[color:var(--accent-gold)]" style={{ fontFamily: 'var(--font-space), monospace' }}>
-                   ${hasOnlyComplements ? displayTotal.toFixed(2) : '103.50'} USD
+                   ${hasOnlyComplements ? displayTotal.toFixed(2) : '123.50'} USD
                  </div>
                 
                 <p className="text-sm text-[color:var(--text-secondary)]">
@@ -195,7 +195,7 @@ export default function CountryPage({ params }: { params: Promise<{ country: str
               con entrega vía DHL Express a {cfg.cities && (cfg.cities as string[]).slice(0, 3).join(', ')} y todo el resto de {cfg.country}.
             </p>
             <p>
-El precio total de <strong className="text-[color:var(--accent-gold)]">$108.68 USD</strong> incluye el producto oficial,
+El precio total de <strong className="text-[color:var(--accent-gold)]">{cfg.basePrice}</strong> incluye el producto oficial,
                flete internacional desde Corea del Sur, nuestra tarifa de gestión profesional y comisión de pasarela (5%).
               Más de <strong>47 ARMY de {cfg.country}</strong> ya han confiado en nuestro servicio con calificación promedio de 4.9/5.
             </p>
@@ -217,8 +217,8 @@ El precio total de <strong className="text-[color:var(--accent-gold)]">$108.68 U
             </h3>
 <p>
                El <strong className="text-[color:var(--text-primary)]">precio del Army Bomb BTS en {cfg.country}</strong> es de
-               {' '}<strong className="text-[color:var(--accent-gold)]">$108.68 USD</strong> total (~ equivalente local según tipo de cambio del día).
-               Este precio incluye: Light Stick oficial Ver.4 ($35), flete internacional DHL ($39.50), tarifa de gestión Personal Shopper ($29) y comisión de pasarela (5%).
+               {' '}<strong className="text-[color:var(--accent-gold)]">{cfg.basePrice}</strong> total (~ equivalente local según tipo de cambio del día).
+               Este precio incluye: Light Stick oficial Ver.4 ($35), flete internacional DHL ($49.50), tarifa de gestión Personal Shopper ($39) y comisión de pasarela (5%).
                Sin sorpresas ni cargos ocultos.
              </p>
           </div>

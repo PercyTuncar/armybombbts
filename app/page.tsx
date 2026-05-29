@@ -12,8 +12,8 @@ import { Sparkles, ShieldCheck, Truck, Star } from 'lucide-react'
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://armybombbts.com'
 
 export const metadata: Metadata = {
-  title: 'Army Bomb BTS | Desde $103.50 USD',
-  description: 'Compra el Army Bomb BTS Ver.4 con envío a Perú, Chile, Colombia y Argentina. Servicio Personal Shopper desde $103.50 USD incluyendo gestión completa, flete internacional y entrega vía DHL. Preventa oficial 2026.',
+  title: 'Army Bomb BTS',
+  description: 'Compra el Army Bomb BTS Ver.4 con envío a Perú, Chile, Colombia y Argentina. Servicio Personal Shopper desde $129.68 USD incluyendo gestión completa, flete internacional y entrega vía DHL. Preventa oficial 2026.',
   keywords: [
     'army bomb bts',
     'army bomb ver 4',
@@ -42,8 +42,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    title: 'Army Bomb BTS | Desde $103.50 USD',
-    description: 'Servicio Personal Shopper para adquirir el Army Bomb VER.4 oficial. Envío a Perú, Chile, Colombia y Argentina desde $103.50 USD.',
+    title: 'Army Bomb BTS',
+    description: 'Servicio Personal Shopper para adquirir el Army Bomb VER.4 oficial. Envío a Perú, Chile, Colombia y Argentina desde $129.68 USD.',
     url: SITE_URL,
     siteName: SITE_INFO.name,
     locale: 'es',
@@ -59,9 +59,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Army Bomb BTS | Desde $103.50 USD',
-    description: 'Servicio Personal Shopper Army Bomb BTS Ver.4 desde $103.50 USD. Envío a Perú, Chile, Colombia y Argentina.',
-    images: [`${SITE_URL}${SITE_INFO.ogImage}`]
+    title: 'Army Bomb BTS',
+    description: 'Servicio Personal Shopper Army Bomb BTS Ver.4 desde $129.68 USD. Envío a Perú, Chile, Colombia y Argentina.',
+    images: [`${SITE_URL}${SITE_INFO.productImage}`]
   }
 }
 
@@ -111,7 +111,7 @@ export default function Home() {
 
 <p className="mt-6 text-lg sm:text-xl text-[color:var(--text-secondary)]">
                Servicio profesional de Personal Shopper para adquirir tu <strong className="text-[color:var(--accent-gold)]">Army Bomb BTS</strong> oficial en Weverse.
-               Compra segura desde Perú, Chile, Colombia y Argentina desde <strong>$108.68 USD</strong>.
+               Compra segura desde Perú, Chile, Colombia y Argentina desde <strong>$129.68 USD</strong>.
              </p>
 
             {/* Trust indicators */}

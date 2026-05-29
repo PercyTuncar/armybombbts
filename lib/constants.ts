@@ -23,7 +23,7 @@ export const COUNTRY_CONFIG: Record<string, CountryConfig> = {
     currency: 'USD',
     locale: 'es-PE',
     hreflang: 'es-PE',
-    basePrice: '$108.68 USD',
+    basePrice: '$129.68 USD',
     phone: '+51',
     flag: '🇵🇪',
     googleDomain: 'google.com.pe',
@@ -56,7 +56,7 @@ export const COUNTRY_CONFIG: Record<string, CountryConfig> = {
     currency: 'USD',
     locale: 'es-CL',
     hreflang: 'es-CL',
-    basePrice: '$108.68 USD',
+    basePrice: '$129.68 USD',
     phone: '+56',
     flag: '🇨🇱',
     googleDomain: 'google.cl',
@@ -89,7 +89,7 @@ export const COUNTRY_CONFIG: Record<string, CountryConfig> = {
     currency: 'USD',
     locale: 'es-CO',
     hreflang: 'es-CO',
-    basePrice: '$108.68 USD',
+    basePrice: '$129.68 USD',
     phone: '+57',
     flag: '🇨🇴',
     googleDomain: 'google.com.co',
@@ -123,7 +123,7 @@ export const COUNTRY_CONFIG: Record<string, CountryConfig> = {
     currency: 'USD',
     locale: 'es-AR',
     hreflang: 'es-AR',
-    basePrice: '$108.68 USD',
+    basePrice: '$129.68 USD',
     phone: '+54',
     flag: '🇦🇷',
     googleDomain: 'google.com.ar',
@@ -160,8 +160,8 @@ export const PRODUCT_PRICES = {
 }
 
 export const FIXED_COSTS = {
-  internationalShipping: 39.50,
-  serviceFee: 29
+  internationalShipping: 49.50,
+  serviceFee: 39
 }
 
 export const SITE_INFO = {
@@ -174,7 +174,7 @@ export const SITE_INFO = {
   whatsappRaw: '51944784488',
   founded: '2024',
   productImage: '/images/army-bomb-ver4.jpg',
-  ogImage: '/og-image-army-bomb.jpg',
+  ogImage: '/images/army-bomb-ver4.jpg',
   logo: '/logo.png',
   reviewCount: 47,
   ratingValue: '4.9'

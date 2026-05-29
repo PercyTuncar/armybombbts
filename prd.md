@@ -84,15 +84,15 @@ pages_build_output_dir = ".vercel/output/static"
 
 | Concepto | Precio |
 |---|---|
-| Flete Internacional (Weverse Shipping) | $39.50 |
-| Tarifa de Gestión Personal Shopper | $29.00 |
+| Flete Internacional (Weverse Shipping) | $49.50 |
+| Tarifa de Gestión Personal Shopper | $39.00 |
 
 ### Fórmula del Carrito
 ```
-Total Parte 1 (pagar HOY) = Suma de productos seleccionados + $39.50 (flete) + $29.00 (gestión)
+Total Parte 1 (pagar HOY) = Suma de productos seleccionados + $49.50 (flete) + $39.00 (gestión)
 
 Ejemplo mínimo (solo producto principal):
-$35.00 + $39.50 + $29.00 = $103.50 USD
+$35.00 + $49.50 + $39.00 = $123.50 USD
 ```
 
 ### Flujo del Carrito (UX obligatorio)
@@ -391,7 +391,7 @@ El diseño debe comunicar **confianza + emoción de fan + urgencia de compra**. 
   Cradle (si agregado)     $22.00
   ─────────────────────────────
   Flete Internacional      $35.00
-  Tarifa de Gestión        $29.00
+  Tarifa de Gestión        $39.00
   ─────────────────────────────
   TOTAL PARTE 1:          $99.00
   ─────────────────────────────
@@ -495,8 +495,8 @@ function buildWhatsAppMessage(order: OrderData): string {
     `──────────────────────`,
     `💰 *DESGLOSE DE PAGO:*`,
     `• Subtotal productos: $${order.productTotal}.00 USD`,
-    `• Flete internacional: $39.50 USD`,
-    `• Tarifa de gestión: $29.00 USD`,
+    `• Flete internacional: $49.50 USD`,
+    `• Tarifa de gestión: $39.00 USD`,
     `• *TOTAL PARTE 1: $${order.totalPart1}.00 USD*`,
     `──────────────────────`,
     `📋 *DATOS DE ENVÍO:*`,

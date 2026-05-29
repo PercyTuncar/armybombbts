@@ -13,9 +13,9 @@ export default function JsonLdProduct({
   const cfg = COUNTRY_CONFIG[country] || COUNTRY_CONFIG.peru
   const pageUrl = `${SITE_URL}/${country}`
   const productImage = `${SITE_URL}${SITE_INFO.productImage}`
-  const totalPrice = '108.68'
-  const productPrice = '35.00'
-  const subtotalPrice = '103.50'
+  const productPrice = 35
+  const subtotalPrice = productPrice + FIXED_COSTS.internationalShipping + FIXED_COSTS.serviceFee
+  const totalPrice = parseFloat((subtotalPrice * 1.05).toFixed(2))
   const shippingPrice = FIXED_COSTS.internationalShipping.toFixed(2)
 
   const reviewCount = Math.max(reviews.length, SITE_INFO.reviewCount)
@@ -32,7 +32,7 @@ export default function JsonLdProduct({
       'BTS Army Bomb',
       `Army Bomb ${cfg.country}`
     ],
-    description: `BTS Official Light Stick Ver.4 (Army Bomb) — Servicio de Personal Shopper independiente con envío internacional a ${cfg.country}. Precio total desde $${totalPrice} USD que incluye el producto ($${productPrice}), flete internacional ($${shippingPrice}), tarifa de gestión ($${FIXED_COSTS.serviceFee}) y comisión pasarela (5%). Compra segura, gestión profesional en Weverse, envío vía DHL.`,
+    description: `BTS Official Light Stick Ver.4 (Army Bomb) — Servicio de Personal Shopper independiente con envío internacional a ${cfg.country}. Precio total desde $${totalPrice.toFixed(2)} USD que incluye el producto ($${productPrice}), flete internacional ($${shippingPrice}), tarifa de gestión ($${FIXED_COSTS.serviceFee}) y comisión pasarela (5%). Compra segura, gestión profesional en Weverse, envío vía DHL.`,
     image: [
       productImage,
       `${SITE_URL}/images/cradle.jpg`,
@@ -89,10 +89,10 @@ export default function JsonLdProduct({
       '@id': `${pageUrl}#offer`,
       url: pageUrl,
       priceCurrency: 'USD',
-      price: totalPrice,
+      price: totalPrice.toFixed(2),
       priceSpecification: {
         '@type': 'PriceSpecification',
-        price: totalPrice,
+        price: totalPrice.toFixed(2),
         priceCurrency: 'USD',
         valueAddedTaxIncluded: false
       },
@@ -183,7 +183,7 @@ export default function JsonLdProduct({
         name: `¿Cuánto cuesta el Army Bomb BTS en ${cfg.country}?`,
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `El precio total del Army Bomb BTS Ver.4 en ${cfg.country} desde $${totalPrice} USD incluye: producto oficial ($${productPrice} USD), flete internacional desde Weverse ($${shippingPrice} USD), tarifa de gestión ($${FIXED_COSTS.serviceFee} USD) y comisión de pasarela (5%).`
+          text: `El precio total del Army Bomb BTS Ver.4 en ${cfg.country} desde $${totalPrice.toFixed(2)} USD incluye: producto oficial ($${productPrice} USD), flete internacional desde Weverse ($${shippingPrice} USD), tarifa de gestión ($${FIXED_COSTS.serviceFee} USD) y comisión de pasarela (5%).`
         }
       },
       {

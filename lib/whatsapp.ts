@@ -36,7 +36,7 @@ export function buildWhatsAppMessage(order: OrderData & { items?: Array<{ id: st
     `💰 *DESGLOSE DE PAGO:*`,
     `• Subtotal productos: $${order.productTotal.toFixed(2)} USD`,
     `• Flete internacional: $${shipping} USD`,
-    `• Tarifa de gestión: $29.00 USD`,
+    `• Tarifa de gestión: $39.00 USD`,
     `• Comisión pasarela (5%): $${commission.toFixed(2)} USD`,
     `• *TOTAL PARTE 1: $${order.totalPart1.toFixed(2)} USD*`,
     `──────────────────────`,

@@ -17,7 +17,7 @@ export default function JsonLdOrganization() {
       width: '512',
       height: '512'
     },
-    image: `${SITE_URL}${SITE_INFO.ogImage}`,
+    image: `${SITE_URL}${SITE_INFO.productImage}`,
     description: SITE_INFO.description,
     foundingDate: SITE_INFO.founded,
     email: SITE_INFO.email,

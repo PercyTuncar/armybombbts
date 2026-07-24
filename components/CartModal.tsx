@@ -8,14 +8,20 @@ import * as z from 'zod'
 import { useCart } from '../hooks/useCart'
 import { FIXED_COSTS, PRODUCT_PRICES } from '../lib/constants'
 import { buildWhatsAppMessage } from '../lib/whatsapp'
+import type { CountryKey, ProductType } from '../lib/types'
 import {
   X, ShoppingCart, Package, Truck, CreditCard, ArrowRight, Sparkles,
   Plus, Check, ArrowLeft, Gift, User, Phone, MapPin, Mail, Lock,
   CheckCircle2, AlertCircle, Send
 } from 'lucide-react'
-import type { ProductType } from '../lib/types'
-
 type ModalStep = 'cart' | 'complements' | 'shipping' | 'weverse' | 'confirm'
+
+const COUNTRY_OPTIONS: Array<{ value: CountryKey; label: string }> = [
+  { value: 'peru', label: 'Perú' },
+  { value: 'chile', label: 'Chile' },
+  { value: 'colombia', label: 'Colombia' },
+  { value: 'argentina', label: 'Argentina' }
+]
 
 const COMPLEMENT_PRODUCTS = [
   {
@@ -83,17 +89,31 @@ type ConfirmForm = z.infer<typeof ConfirmSchema>
 
 export default function CartModal({ country }: { country: string }) {
   const {
-    items, addItem, removeItem, productTotal, subtotal, totalPart1, commission,
-    isOpen, close, hasMainProduct, complementaryOnlyTotal, clear
+    items, addItem, removeItem, productTotal,
+    isOpen, close, hasMainProduct, clear
   } = useCart()
 
   const [step, setStep] = useState<ModalStep>('cart')
+  const [selectedCountry, setSelectedCountry] = useState<CountryKey>(country as CountryKey)
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-
+  useEffect(() => {
+    setSelectedCountry(country as CountryKey)
+  }, [country])
   const hasOnlyComplements = !hasMainProduct && items.length > 0
-  const displayTotal = hasOnlyComplements ? complementaryOnlyTotal : totalPart1
-  const displaySubtotal = hasOnlyComplements ? complementaryOnlyTotal / 1.05 : subtotal
+  const isPeru = selectedCountry === 'peru'
+  const selectedCountryLabel = COUNTRY_OPTIONS.find((option) => option.value === selectedCountry)?.label ?? 'tu país'
+  const shippingAmount = isPeru ? 0 : FIXED_COSTS.internationalShipping
+  const serviceFeeAmount = isPeru ? 0 : FIXED_COSTS.serviceFee
+  const subtotalBeforeCommission = productTotal + shippingAmount + serviceFeeAmount
+  const commissionAmount = isPeru ? 0 : subtotalBeforeCommission * 0.05
+  const displaySubtotal = subtotalBeforeCommission
+  const displayTotal = subtotalBeforeCommission + commissionAmount
+  const formatUsdAndPen = (amount: number) => {
+    if (!isPeru) return `$${amount.toFixed(2)} USD`
+    const penAmount = Math.round(amount * 3.4)
+    return `$${amount.toFixed(2)} USD = S/ ${penAmount} PEN`
+  }
 
   const shippingForm = useForm<ShippingForm>({
     resolver: zodResolver(ShippingSchema),
@@ -153,7 +173,7 @@ export default function CartModal({ country }: { country: string }) {
   }
 
   const handleShippingNext = shippingForm.handleSubmit(() => {
-    setStep('weverse')
+    setStep(isPeru ? 'confirm' : 'weverse')
   })
 
   const handleWeverseNext = weverseForm.handleSubmit(() => {
@@ -173,14 +193,14 @@ export default function CartModal({ country }: { country: string }) {
     }))
 
     const order = {
-      country: country as any,
+      country: selectedCountry,
       cradle: items.some((it) => it.id === 'cradle'),
       partsBts: items.some((it) => it.id === 'parts-bts'),
       partsArmy: items.some((it) => it.id === 'parts-army'),
-      productTotal: Math.round(productTotal),
-      subtotal: Math.round(displaySubtotal),
-      totalPart1: Math.round(displayTotal),
-      commission: Math.round(commission),
+      productTotal: parseFloat(productTotal.toFixed(2)),
+      subtotal: parseFloat(displaySubtotal.toFixed(2)),
+      totalPart1: parseFloat(displayTotal.toFixed(2)),
+      commission: parseFloat(commissionAmount.toFixed(2)),
       firstName: shippingData.firstName,
       lastName: shippingData.lastName,
       phone: shippingData.phone,
@@ -204,19 +224,26 @@ export default function CartModal({ country }: { country: string }) {
     if (step === 'complements') setStep('cart')
     else if (step === 'shipping') setStep('complements')
     else if (step === 'weverse') setStep('shipping')
-    else if (step === 'confirm') setStep('weverse')
+    else if (step === 'confirm') setStep(isPeru ? 'shipping' : 'weverse')
   }
 
   if (!isOpen) return null
 
   // Step indicator data
-  const steps: { key: ModalStep; label: string; short: string }[] = [
-    { key: 'cart', label: 'Carrito', short: '1' },
-    { key: 'complements', label: 'Complementos', short: '2' },
-    { key: 'shipping', label: 'Envío', short: '3' },
-    { key: 'weverse', label: 'Weverse', short: '4' },
-    { key: 'confirm', label: 'Confirmar', short: '5' }
-  ]
+  const steps: { key: ModalStep; label: string; short: string }[] = isPeru
+    ? [
+        { key: 'cart', label: 'Carrito', short: '1' },
+        { key: 'complements', label: 'Complementos', short: '2' },
+        { key: 'shipping', label: 'Envío', short: '3' },
+        { key: 'confirm', label: 'Confirmar', short: '4' }
+      ]
+    : [
+        { key: 'cart', label: 'Carrito', short: '1' },
+        { key: 'complements', label: 'Complementos', short: '2' },
+        { key: 'shipping', label: 'Envío', short: '3' },
+        { key: 'weverse', label: 'Weverse', short: '4' },
+        { key: 'confirm', label: 'Confirmar', short: '5' }
+      ]
   const currentStepIndex = steps.findIndex((s) => s.key === step)
 
   const ErrorMsg = ({ message }: { message?: string }) =>
@@ -350,30 +377,53 @@ export default function CartModal({ country }: { country: string }) {
                     ))}
                   </div>
 
-<div className="rounded-xl bg-[color:var(--bg-card)] p-4 space-y-2 text-sm">
+<div className="rounded-xl bg-[color:var(--bg-card)] p-4 space-y-3 text-sm">
+                     <div className="rounded-lg border border-[color:var(--border)] p-3">
+                       <label className="block text-xs font-semibold uppercase tracking-wide text-[color:var(--text-secondary)] mb-2">
+                         Selecciona tu país
+                       </label>
+                       <select
+                         value={selectedCountry}
+                         onChange={(e) => setSelectedCountry(e.target.value as CountryKey)}
+                         className="w-full rounded-xl border border-[color:var(--border)] bg-[color:var(--bg-primary)]/60 px-3 py-2 text-sm text-[color:var(--text-primary)] focus:border-[color:var(--accent-gold)] focus:outline-none"
+                       >
+                         {COUNTRY_OPTIONS.map((option) => (
+                           <option key={option.value} value={option.value}>
+                             {option.label}
+                           </option>
+                         ))}
+                       </select>
+                       <p className="mt-2 text-xs text-[color:var(--text-secondary)]">
+                         {isPeru
+                           ? 'Para Perú, el total queda en $205.50 USD sin flete ni fee adicionales.'
+                           : 'Para Chile, Colombia y Argentina se aplica flete, fee y comisión.'}
+                       </p>
+                     </div>
                      <div className="flex justify-between text-[color:var(--text-secondary)]">
                        <span>Subtotal productos</span>
                        <span className="font-mono">${productTotal.toFixed(2)}</span>
                      </div>
-                     <div className="flex justify-between text-[color:var(--text-secondary)]">
+                     <div className={`flex justify-between ${isPeru ? 'text-red-400 line-through' : 'text-[color:var(--text-secondary)]'}`}>
                        <span className="flex items-center gap-1">
                          <Truck className="w-3 h-3" /> Flete Internacional
                        </span>
-                       <span className="font-mono">${FIXED_COSTS.internationalShipping.toFixed(2)}</span>
+                       <span className="font-mono">${shippingAmount.toFixed(2)}</span>
                      </div>
-                     <div className="flex justify-between text-[color:var(--text-secondary)]">
+                     <div className={`flex justify-between ${isPeru ? 'text-red-400 line-through' : 'text-[color:var(--text-secondary)]'}`}>
                        <span>FEE de Servicio</span>
-                       <span className="font-mono">${FIXED_COSTS.serviceFee.toFixed(2)}</span>
+                       <span className="font-mono">${serviceFeeAmount.toFixed(2)}</span>
                      </div>
-                     <div className="flex justify-between text-[color:var(--text-secondary)]">
+                     <div className={`flex justify-between ${isPeru ? 'text-red-400 line-through' : 'text-[color:var(--text-secondary)]'}`}>
                        <span>Comisión pasarela (5%)</span>
-                       <span className="font-mono">${commission.toFixed(2)}</span>
+                       <span className="font-mono">${commissionAmount.toFixed(2)}</span>
                      </div>
                      <div className="pt-2 border-t border-[color:var(--border)] flex justify-between font-bold">
                        <span>TOTAL</span>
-                       <span className="text-[color:var(--accent-gold)] font-mono text-lg">
-                         ${displayTotal.toFixed(2)} USD
-                       </span>
+                       <div className="text-right">
+                         <div className="text-[color:var(--accent-gold)] font-mono text-lg">
+                           {formatUsdAndPen(displayTotal)}
+                         </div>
+                       </div>
                      </div>
                    </div>
                 </>
@@ -397,56 +447,38 @@ export default function CartModal({ country }: { country: string }) {
               </div>
 
               <div className="space-y-3">
-                {COMPLEMENT_PRODUCTS.map((product) => {
-                  const isInCart = items.some((it) => it.id === product.id)
-                  return (
-                    <div
-                      key={product.id}
-                      className={`relative rounded-xl border p-3 sm:p-4 transition-all ${
-                        isInCart
-                          ? 'border-[color:var(--success)] bg-[color:var(--success)]/5'
-                          : 'border-[color:var(--border)] bg-[color:var(--bg-card)]'
-                      }`}
-                    >
-                      {product.badge && !isInCart && (
-                        <div className="absolute -top-2 right-3 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[color:var(--accent-purple)] text-white">
-                          {product.badge}
-                        </div>
-                      )}
-                      <div className="flex gap-3">
-                        <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-lg overflow-hidden bg-[color:var(--bg-primary)]">
-                          <Image src={product.image} alt={product.name} fill className="object-cover" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-semibold text-sm">{product.name}</h4>
-                          <p className="text-xs text-[color:var(--text-secondary)] mt-0.5 line-clamp-2">
-                            {product.description}
-                          </p>
-                          <div className="flex items-center justify-between mt-2">
-                            <span className="font-mono text-sm sm:text-base font-bold text-[color:var(--accent-gold)]">
-                              ${product.price.toFixed(2)}
-                            </span>
-                            {isInCart ? (
-                              <button
-                                onClick={() => removeItem(product.id)}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[color:var(--success)]/20 text-[color:var(--success)] text-xs font-semibold"
-                              >
-                                <Check className="w-3 h-3" /> Agregado
-                              </button>
-                            ) : (
-                              <button
-                                onClick={() => handleAddComplement(product)}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[color:var(--accent-purple)] text-white text-xs font-semibold hover:scale-105 transition-transform"
-                              >
-                                <Plus className="w-3 h-3" /> Agregar
-                              </button>
-                            )}
-                          </div>
+                {COMPLEMENT_PRODUCTS.map((product) => (
+                  <div
+                    key={product.id}
+                    className="relative rounded-xl border border-[color:var(--border)] bg-[color:var(--bg-card)] p-3 sm:p-4 transition-all"
+                  >
+                    <div className="absolute -top-2 right-3 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[color:var(--accent-pink)]/20 text-[color:var(--accent-pink)]">
+                      Agotado
+                    </div>
+                    <div className="flex gap-3">
+                      <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-lg overflow-hidden bg-[color:var(--bg-primary)]">
+                        <Image src={product.image} alt={product.name} fill className="object-cover" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-semibold text-sm">{product.name}</h4>
+                        <p className="text-xs text-[color:var(--text-secondary)] mt-0.5 line-clamp-2">
+                          {product.description}
+                        </p>
+                        <div className="flex items-center justify-between mt-2">
+                          <span className="font-mono text-sm sm:text-base font-bold text-[color:var(--accent-gold)]">
+                            ${product.price.toFixed(2)}
+                          </span>
+                          <button
+                            disabled
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[color:var(--border)] text-[color:var(--text-muted)] text-xs font-semibold cursor-not-allowed"
+                          >
+                            <Check className="w-3 h-3" /> Agotado
+                          </button>
                         </div>
                       </div>
                     </div>
-                  )
-                })}
+                  </div>
+                ))}
               </div>
 
               <div className="p-3 sm:p-4 rounded-xl bg-[color:var(--bg-card)]">
@@ -660,27 +692,27 @@ export default function CartModal({ country }: { country: string }) {
                       <span className="font-mono">${(it.price * it.quantity).toFixed(2)}</span>
                     </div>
                   ))}
-                  <div className="flex justify-between py-1.5 border-b border-[color:var(--border)]/50">
-                    <span className="text-[color:var(--text-secondary)]">Flete internacional</span>
-                    <span className="font-mono">${FIXED_COSTS.internationalShipping.toFixed(2)}</span>
+                  <div className={`flex justify-between py-1.5 border-b border-[color:var(--border)]/50 ${isPeru ? 'text-red-400 line-through' : 'text-[color:var(--text-secondary)]'}`}>
+                    <span>Flete internacional</span>
+                    <span className="font-mono">${shippingAmount.toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between py-1.5 border-b border-[color:var(--border)]/50">
-                    <span className="text-[color:var(--text-secondary)]">FEE de servicio</span>
-                    <span className="font-mono">${FIXED_COSTS.serviceFee.toFixed(2)}</span>
+                  <div className={`flex justify-between py-1.5 border-b border-[color:var(--border)]/50 ${isPeru ? 'text-red-400 line-through' : 'text-[color:var(--text-secondary)]'}`}>
+                    <span>FEE de servicio</span>
+                    <span className="font-mono">${serviceFeeAmount.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-[color:var(--border)]/50">
                     <span className="text-[color:var(--text-secondary)]">Subtotal</span>
                     <span className="font-mono">${displaySubtotal.toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between py-1.5 border-b border-[color:var(--border)]/50">
-                    <span className="text-[color:var(--text-secondary)]">Comisión pasarela (5%)</span>
-                    <span className="font-mono">${commission.toFixed(2)}</span>
+                  <div className={`flex justify-between py-1.5 border-b border-[color:var(--border)]/50 ${isPeru ? 'text-red-400 line-through' : 'text-[color:var(--text-secondary)]'}`}>
+                    <span>Comisión pasarela (5%)</span>
+                    <span className="font-mono">${commissionAmount.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between pt-2 border-t-2 border-[color:var(--accent-gold)] font-bold">
                     <span>TOTAL A PAGAR</span>
-                    <span className="text-[color:var(--accent-gold)] font-mono text-lg">
-                      ${displayTotal.toFixed(2)} USD
-                    </span>
+                    <div className="text-right text-[color:var(--accent-gold)] font-mono text-lg">
+                      {formatUsdAndPen(displayTotal)}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -704,7 +736,9 @@ export default function CartModal({ country }: { country: string }) {
                   className="mt-0.5 w-4 h-4 flex-shrink-0 accent-[color:var(--accent-gold)]"
                 />
                 <span className="leading-relaxed">
-                  Acepto las condiciones de importación, el sistema de 2 pagos, y soy responsable de los aranceles de DHL en {country}.
+                  {isPeru
+                    ? 'Acepto los términos y condiciones detallados en entradasbts.com.'
+                    : `Acepto las condiciones de importación, el sistema de 2 pagos, y soy responsable de los aranceles de DHL en ${selectedCountryLabel}.`}
                 </span>
               </label>
               <ErrorMsg message={confirmForm.formState.errors.acceptTerms?.message} />

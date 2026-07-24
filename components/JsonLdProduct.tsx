@@ -1,4 +1,4 @@
-import { FIXED_COSTS, COUNTRY_CONFIG, SITE_INFO } from '../lib/constants'
+import { calculateOrderTotal, FIXED_COSTS, COUNTRY_CONFIG, SITE_INFO } from '../lib/constants'
 import type { Review } from '../lib/types'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://armybombbts.com'
@@ -13,12 +13,11 @@ export default function JsonLdProduct({
   const cfg = COUNTRY_CONFIG[country] || COUNTRY_CONFIG.peru
   const pageUrl = `${SITE_URL}/${country}`
   const productImage = `${SITE_URL}${SITE_INFO.productImage}`
-  const productPrice = 35
-  const subtotalPrice = productPrice + FIXED_COSTS.internationalShipping + FIXED_COSTS.serviceFee
-  const totalPrice = parseFloat((subtotalPrice * 1.05).toFixed(2))
+  const productPrice = 205.50
+  const totalPrice = calculateOrderTotal(productPrice, country)
   const shippingPrice = FIXED_COSTS.internationalShipping.toFixed(2)
 
-  const reviewCount = Math.max(reviews.length, SITE_INFO.reviewCount)
+  const reviewCount = reviews.length
   const ratingValue = SITE_INFO.ratingValue
 
   const product = {
@@ -32,7 +31,7 @@ export default function JsonLdProduct({
       'BTS Army Bomb',
       `Army Bomb ${cfg.country}`
     ],
-    description: `BTS Official Light Stick Ver.4 (Army Bomb) — Servicio de Personal Shopper independiente con envío internacional a ${cfg.country}. Precio total desde $${totalPrice.toFixed(2)} USD que incluye el producto ($${productPrice}), flete internacional ($${shippingPrice}), tarifa de gestión ($${FIXED_COSTS.serviceFee}) y comisión pasarela (5%). Compra segura, gestión profesional en Weverse, envío vía DHL.`,
+    description: `BTS Official Light Stick Ver.4 (Army Bomb) — Servicio de Personal Shopper independiente con envío internacional a ${cfg.country}. Precio total desde $${totalPrice.toFixed(2)} USD que incluye el producto base ($${productPrice.toFixed(2)} USD), flete internacional ($${shippingPrice}), tarifa de gestión ($${FIXED_COSTS.serviceFee.toFixed(2)}) y comisión pasarela (5%). Compra segura, gestión profesional en Weverse, envío vía DHL.`,
     image: [
       productImage,
       `${SITE_URL}/images/cradle.jpg`,
@@ -183,7 +182,7 @@ export default function JsonLdProduct({
         name: `¿Cuánto cuesta el Army Bomb BTS en ${cfg.country}?`,
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `El precio total del Army Bomb BTS Ver.4 en ${cfg.country} desde $${totalPrice.toFixed(2)} USD incluye: producto oficial ($${productPrice} USD), flete internacional desde Weverse ($${shippingPrice} USD), tarifa de gestión ($${FIXED_COSTS.serviceFee} USD) y comisión de pasarela (5%).`
+          text: `El precio total del Army Bomb BTS Ver.4 en ${cfg.country} desde $${totalPrice.toFixed(2)} USD incluye: producto base ($${productPrice.toFixed(2)} USD), flete internacional desde Weverse ($${shippingPrice} USD), tarifa de gestión ($${FIXED_COSTS.serviceFee.toFixed(2)} USD) y comisión de pasarela (5%).`
         }
       },
       {
@@ -199,7 +198,7 @@ export default function JsonLdProduct({
         name: '¿Es seguro comprar el Army Bomb a través de Personal Shopper?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Sí, es totalmente seguro. Actuamos como intermediarios de compra autorizados en Weverse. Gestionamos todo el proceso de forma transparente, te enviamos comprobantes en cada etapa y mantenemos comunicación constante por WhatsApp hasta que recibas tu Army Bomb.'
+          text: `Sí, es totalmente seguro. Actuamos como intermediarios de compra autorizados en Weverse. Gestionamos todo el proceso de forma transparente, te enviamos comprobantes en cada etapa y mantenemos comunicación constante por WhatsApp hasta que recibas tu Army Bomb. Tenemos ${reviewCount} reseñas verificadas para esta ruta.`
         }
       },
       {

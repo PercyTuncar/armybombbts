@@ -13,7 +13,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://armybombbts.com'
 
 export const metadata: Metadata = {
   title: 'Army Bomb BTS',
-  description: 'Compra el Army Bomb BTS Ver.4 con envío a Perú, Chile, Colombia y Argentina. Servicio Personal Shopper desde $129.68 USD incluyendo gestión completa, flete internacional y entrega vía DHL. Preventa oficial 2026.',
+  description: 'Compra el Army Bomb BTS Ver.4 con envío a Perú, Chile, Colombia y Argentina. Precio base desde $205.50 USD y gestión internacional vía DHL. Preventa oficial 2026.',
   keywords: [
     'army bomb bts',
     'army bomb ver 4',
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     title: 'Army Bomb BTS',
-    description: 'Servicio Personal Shopper para adquirir el Army Bomb VER.4 oficial. Envío a Perú, Chile, Colombia y Argentina desde $129.68 USD.',
+    description: 'Servicio Personal Shopper para adquirir el Army Bomb VER.4 oficial. Envío a Perú, Chile, Colombia y Argentina desde $205.50 USD en Perú y desde $304.50 USD en los demás países.',
     url: SITE_URL,
     siteName: SITE_INFO.name,
     locale: 'es',
@@ -60,12 +60,15 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Army Bomb BTS',
-    description: 'Servicio Personal Shopper Army Bomb BTS Ver.4 desde $129.68 USD. Envío a Perú, Chile, Colombia y Argentina.',
+    description: 'Servicio Personal Shopper Army Bomb BTS Ver.4 desde $205.50 USD en Perú y desde $304.50 USD para Chile, Colombia y Argentina.',
     images: [`${SITE_URL}${SITE_INFO.productImage}`]
   }
 }
 
 export default function Home() {
+  const reviewCount = reviews.home.length
+  const averageRating = (reviews.home.reduce((sum, item) => sum + item.rating, 0) / Math.max(reviewCount, 1)).toFixed(1)
+
   return (
     <main className="min-h-screen">
       <JsonLdHome reviews={reviews.home} />
@@ -84,9 +87,9 @@ export default function Home() {
               key={i}
               className="particle"
               style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 6}s`
+                left: `${(i * 7) % 100}%`,
+                top: `${(i * 13) % 100}%`,
+                animationDelay: `${(i % 6) * 0.8}s`
               }}
             />
           ))}
@@ -111,14 +114,14 @@ export default function Home() {
 
 <p className="mt-6 text-lg sm:text-xl text-[color:var(--text-secondary)]">
                Servicio profesional de Personal Shopper para adquirir tu <strong className="text-[color:var(--accent-gold)]">Army Bomb BTS</strong> oficial en Weverse.
-               Compra segura desde Perú, Chile, Colombia y Argentina desde <strong>$129.68 USD</strong>.
+               Compra segura desde Perú, Chile, Colombia y Argentina con precio base desde <strong>$205.50 USD</strong>.
              </p>
 
             {/* Trust indicators */}
             <div className="mt-6 flex flex-wrap gap-3">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[color:var(--accent-gold)]/10 border border-[color:var(--accent-gold)]/20 text-[color:var(--accent-gold)] text-sm">
                 <Star className="w-4 h-4 fill-current" />
-                <span>4.9/5 · 47 reseñas</span>
+                <span>{averageRating}/5 · {reviewCount} reseñas</span>
               </div>
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[color:var(--success)]/10 border border-[color:var(--success)]/20 text-[color:var(--success)] text-sm">
                 <ShieldCheck className="w-4 h-4" />

@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react'
 import type { CartItem, ProductType } from '../lib/types'
-import { FIXED_COSTS, PRODUCT_PRICES } from '../lib/constants'
+import { calculateOrderTotal, calculateSubtotal, COMMISSION_RATE, FIXED_COSTS, PRODUCT_PRICES } from '../lib/constants'
 
 type CartContextValue = {
   items: CartItem[]
@@ -22,26 +22,31 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | undefined>(undefined)
 
-const COMMISSION_RATE = 0.05
-
 export const CartProvider = ({ children }: { children: React.ReactNode }) => {
-  const [items, setItems] = useState<CartItem[]>(() => {
-    try {
-      const raw = typeof window !== 'undefined' ? localStorage.getItem('cart_items') : null
-      return raw ? JSON.parse(raw) : []
-    } catch {
-      return []
-    }
-  })
+  const [items, setItems] = useState<CartItem[]>([])
+  const [hydrated, setHydrated] = useState(false)
 
   const [isOpen, setIsOpen] = useState(false)
 
   useEffect(() => {
     try {
+      const raw = localStorage.getItem('cart_items')
+      if (raw) {
+        setItems(JSON.parse(raw))
+      }
+    } catch {
+    } finally {
+      setHydrated(true)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!hydrated) return
+    try {
       localStorage.setItem('cart_items', JSON.stringify(items))
     } catch {
     }
-  }, [items])
+  }, [hydrated, items])
 
   const addItem = (item: CartItem) => {
     setItems((prev) => {
@@ -66,19 +71,16 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     return items.reduce((s, it) => s + it.price * it.quantity, 0)
   }, [items])
 
-  const subtotal = useMemo(() => {
-    return productTotal + FIXED_COSTS.internationalShipping + FIXED_COSTS.serviceFee
-  }, [productTotal])
+  const subtotal = useMemo(() => calculateSubtotal(productTotal, 'peru'), [productTotal])
 
-  const commission = useMemo(() => subtotal * COMMISSION_RATE, [subtotal])
-  const totalPart1 = useMemo(() => subtotal + commission, [subtotal, commission])
+  const commission = useMemo(() => 0, [])
+  const totalPart1 = useMemo(() => calculateOrderTotal(productTotal, 'peru'), [productTotal])
 
   const complementaryOnlyTotal = useMemo(() => {
     const complementTotal = items
       .filter((it) => it.type === 'complement')
       .reduce((s, it) => s + it.price * it.quantity, 0)
-    const compSubtotal = complementTotal + FIXED_COSTS.internationalShipping + FIXED_COSTS.serviceFee
-    return compSubtotal + (compSubtotal * COMMISSION_RATE)
+    return calculateOrderTotal(complementTotal, 'peru')
   }, [items])
 
   const open = () => setIsOpen(true)

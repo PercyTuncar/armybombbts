@@ -92,7 +92,7 @@ pages_build_output_dir = ".vercel/output/static"
 Total Parte 1 (pagar HOY) = Suma de productos seleccionados + $49.50 (flete) + $39.00 (gestión)
 
 Ejemplo mínimo (solo producto principal):
-$35.00 + $49.50 + $39.00 = $123.50 USD
+$35.00 + $49.50 + $39.00 + 5% comisión = $205.50 USD
 ```
 
 ### Flujo del Carrito (UX obligatorio)

@@ -1,5 +1,5 @@
 ﻿import type { OrderData } from './types'
-import { FIXED_COSTS } from './constants'
+import { calculateOrderTotal, FIXED_COSTS } from './constants'
 
 export function sanitize(text: string): string {
   return text
@@ -13,8 +13,16 @@ export function buildWhatsAppMessage(order: OrderData & { items?: Array<{ id: st
   const rawPhone = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '51944784488'
   const phone = rawPhone.replace(/[^0-9]/g, '')
   const shipping = FIXED_COSTS.internationalShipping.toFixed(2)
-  const subtotal = order.subtotal || order.productTotal + FIXED_COSTS.internationalShipping + FIXED_COSTS.serviceFee
-  const commission = order.commission || subtotal * 0.05
+  const subtotal = order.subtotal || calculateOrderTotal(order.productTotal, order.country || 'other')
+  const commission = order.commission || (order.country === 'peru' ? 0 : subtotal * 0.05)
+  const totalPart1 = order.totalPart1 || calculateOrderTotal(order.productTotal, order.country || 'other')
+  const formatUsdAndPen = (amount: number) => {
+    if (order.country === 'peru') {
+      const penAmount = Math.round(amount * 3.4)
+      return `$${amount.toFixed(2)} USD / S/ ${penAmount} PEN`
+    }
+    return `$${amount.toFixed(2)} USD`
+  }
 
   const lines: string[] = [
     `🛒 *NUEVO PEDIDO — ${order.country.toUpperCase()}*`,
@@ -23,22 +31,25 @@ export function buildWhatsAppMessage(order: OrderData & { items?: Array<{ id: st
   ]
 
   if (order.items && order.items.length > 0) {
-    order.items.forEach(item => lines.push(`• ${item.name} (x${item.quantity}): $${(item.price * item.quantity).toFixed(2)} USD`))
+    order.items.forEach(item => {
+      const amount = item.price * item.quantity
+      lines.push(`• ${item.name} (x${item.quantity}): ${formatUsdAndPen(amount)}`)
+    })
   } else {
-    lines.push(`• Army Bomb VER.4: $35.00 USD`)
-    if (order.cradle) lines.push('• Cradle: $22.00 USD')
-    if (order.partsBts) lines.push('• Parts BTS ver.: $13.00 USD')
-    if (order.partsArmy) lines.push('• Parts ARMY ver.: $13.00 USD')
+    lines.push(`• Army Bomb VER.4: ${formatUsdAndPen(205.5)}`)
+    if (order.cradle) lines.push(`• Cradle: ${formatUsdAndPen(22)}`)
+    if (order.partsBts) lines.push(`• Parts BTS ver.: ${formatUsdAndPen(13)}`)
+    if (order.partsArmy) lines.push(`• Parts ARMY ver.: ${formatUsdAndPen(13)}`)
   }
 
   lines.push(
     `──────────────────────`,
     `💰 *DESGLOSE DE PAGO:*`,
-    `• Subtotal productos: $${order.productTotal.toFixed(2)} USD`,
-    `• Flete internacional: $${shipping} USD`,
-    `• Tarifa de gestión: $39.00 USD`,
-    `• Comisión pasarela (5%): $${commission.toFixed(2)} USD`,
-    `• *TOTAL PARTE 1: $${order.totalPart1.toFixed(2)} USD*`,
+    `• Subtotal productos: ${formatUsdAndPen(order.productTotal)}`,
+    `• Flete internacional: ${formatUsdAndPen(Number(shipping))}`,
+    `• Tarifa de gestión: ${formatUsdAndPen(FIXED_COSTS.serviceFee)}`,
+    `• Comisión pasarela (5%): ${formatUsdAndPen(commission)}`,
+    `• *TOTAL PARTE 1: ${formatUsdAndPen(totalPart1)}*`,
     `──────────────────────`,
     `📋 *DATOS DE ENVÍO:*`,
     `• Nombre: ${sanitize(order.firstName)} ${sanitize(order.lastName)}`,

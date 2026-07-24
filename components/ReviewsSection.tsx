@@ -45,7 +45,8 @@ function RatingStars({ rating, size = 4 }: { rating: number; size?: number }) {
 }
 
 export default function ReviewsSection({ reviews = [] as Review[] }: { reviews?: Review[] }) {
-  const avg = (reviews.reduce((s, r) => s + r.rating, 0) / Math.max(1, reviews.length)).toFixed(1)
+  const reviewCount = reviews.length
+  const avg = (reviews.reduce((s, r) => s + r.rating, 0) / Math.max(1, reviewCount)).toFixed(1)
   const isMobile = useMediaQuery('(max-width: 639px)')
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -68,7 +69,7 @@ export default function ReviewsSection({ reviews = [] as Review[] }: { reviews?:
               <RatingStars rating={Number(avg)} />
               <span className="text-2xl font-bold text-[color:var(--accent-gold)]">{avg}/5</span>
             </div>
-            <span className="text-sm text-[color:var(--text-secondary)]">{reviews.length} reseñas verificadas</span>
+            <span className="text-sm text-[color:var(--text-secondary)]">{reviewCount} reseñas verificadas</span>
           </div>
         </div>
         

@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: 'Army Bomb BTS',
-  description: SITE_INFO.description,
+  description: 'Compra el Army Bomb BTS Ver.4 oficial desde $205.50 USD en Perú y con gestión internacional para Chile, Colombia y Argentina.',
   applicationName: SITE_INFO.name,
   authors: [{ name: SITE_INFO.legalName, url: SITE_URL }],
   generator: 'Next.js',
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     title: 'Army Bomb BTS',
-    description: 'Servicio de Personal Shopper para adquirir el Army Bomb VER.4. Envío a Perú, Chile, Colombia y Argentina desde $129.68 USD.',
+    description: 'Servicio de Personal Shopper para adquirir el Army Bomb VER.4. Envío a Perú, Chile, Colombia y Argentina desde $205.50 USD en Perú y desde $304.50 USD en los demás países.',
     url: SITE_URL,
     siteName: SITE_INFO.name,
     locale: 'es',
@@ -84,7 +84,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Army Bomb BTS',
-    description: 'Servicio Personal Shopper Army Bomb BTS Ver.4 desde $129.68 USD. Envío a Perú, Chile, Colombia y Argentina.',
+    description: 'Servicio Personal Shopper Army Bomb BTS Ver.4 desde $205.50 USD en Perú y desde $304.50 USD para Chile, Colombia y Argentina.',
     images: [`${SITE_URL}${SITE_INFO.productImage}`]
   },
   robots: {

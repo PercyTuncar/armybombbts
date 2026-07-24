@@ -1,13 +1,19 @@
 'use client'
 
 import React from 'react'
-import { Shield, FileText, Sparkles, CheckCircle, Clock3 } from 'lucide-react'
+import { Shield, FileText, Sparkles } from 'lucide-react'
 
 const footerLinks = [
   { href: '/peru', label: 'Perú' },
   { href: '/chile', label: 'Chile' },
   { href: '/colombia', label: 'Colombia' },
   { href: '/argentina', label: 'Argentina' }
+]
+
+const legalLinks = [
+  { href: '/legal/terminos', label: 'Términos y condiciones' },
+  { href: '/legal/devoluciones', label: 'Devoluciones' },
+  { href: '/legal/privacidad', label: 'Privacidad' }
 ]
 
 export default function Footer() {
@@ -39,14 +45,17 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="flex gap-4">
-            <a 
-              href={process.env.NEXT_PUBLIC_TERMS_URL} 
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[color:var(--bg-card)] text-sm hover:bg-[color:var(--border)] transition-colors"
-            >
-              <FileText className="w-4 h-4" />
-              Términos y Condiciones
-            </a>
+          <div className="flex flex-wrap gap-3">
+            {legalLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[color:var(--bg-card)] text-sm hover:bg-[color:var(--border)] transition-colors"
+              >
+                <FileText className="w-4 h-4" />
+                {link.label}
+              </a>
+            ))}
           </div>
         </div>
 
@@ -63,7 +72,7 @@ export default function Footer() {
             </div>
             
             <p className="text-xs text-[color:var(--text-muted)] leading-relaxed">
-              Todo encargo aplica según nuestros <a href={process.env.NEXT_PUBLIC_TERMS_URL} className="underline hover:text-[color:var(--accent-gold)]">Términos y Condiciones</a>. Léelos aquí.
+              Todo encargo aplica según nuestros <a href="/legal/terminos" className="underline hover:text-[color:var(--accent-gold)]">Términos y Condiciones</a>. Léelos aquí.
             </p>
             
             <p className="text-xs text-[color:var(--text-muted)]">

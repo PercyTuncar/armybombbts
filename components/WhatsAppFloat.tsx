@@ -11,15 +11,6 @@ const WHATSAPP_GROUPS: Record<string, { label: string; url: string }> = {
   colombia: { label: 'ARMY COLOMBIA', url: 'https://chat.whatsapp.com/Fv8xuLI01pSGKmeEPf61X4' }
 }
 
-function shuffleArray<T>(arr: T[]): T[] {
-  const shuffled = [...arr]
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
-  }
-  return shuffled
-}
-
 export default function WhatsAppFloat() {
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
@@ -28,7 +19,7 @@ export default function WhatsAppFloat() {
   
   const groups = currentCountry && WHATSAPP_GROUPS[currentCountry]
     ? [WHATSAPP_GROUPS[currentCountry]]
-    : shuffleArray(Object.entries(WHATSAPP_GROUPS).map(([key, value]) => ({ ...value, key })))
+    : Object.entries(WHATSAPP_GROUPS).map(([key, value]) => ({ ...value, key }))
 
   return (
     <>

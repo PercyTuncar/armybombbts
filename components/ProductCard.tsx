@@ -74,7 +74,7 @@ export default function ProductCard({
               </div>
               {isComplement && (
                 <div className="text-xs text-[color:var(--text-secondary)] mt-1">
-                  + $92.93 USD (flete, gestión y 5% comisión)
+                  + cargos según país (flete, fee y comisión)
                 </div>
               )}
             </div>

@@ -2,7 +2,7 @@
 
 import React from 'react'
 import Image from 'next/image'
-import { PRODUCT_PRICES } from '../../lib/constants'
+import { PRODUCT_PRICES, calculateOrderTotal, FIXED_COSTS } from '../../lib/constants'
 import { useCart } from '../../hooks/useCart'
 import ProductCard from '../../components/ProductCard'
 import ReviewsSection from '../../components/ReviewsSection'
@@ -25,7 +25,14 @@ export default function CountryPage({ params }: { params: Promise<{ country: str
   }
 
   const hasOnlyComplements = !hasMainProduct && items.length > 0
+  const isPeru = country === 'peru'
+  const heroPrice = isPeru
+    ? PRODUCT_PRICES.armyBomb
+    : calculateOrderTotal(PRODUCT_PRICES.armyBomb, country)
   const displayTotal = hasOnlyComplements ? complementaryOnlyTotal : totalPart1
+  const shippingAmount = isPeru ? '$0.00 USD' : '$69.50 USD'
+  const serviceFeeAmount = isPeru ? '$0.00 USD' : '$15.00 USD'
+  const commissionLabel = isPeru ? '0%' : '5%'
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-[color:var(--bg-primary)] to-black">
@@ -70,13 +77,15 @@ export default function CountryPage({ params }: { params: Promise<{ country: str
 
               <div className="space-y-4">
 <div className="text-4xl md:text-5xl font-bold text-[color:var(--accent-gold)]" style={{ fontFamily: 'var(--font-space), monospace' }}>
-                   ${hasOnlyComplements ? displayTotal.toFixed(2) : '123.50'} USD
+                   ${heroPrice.toFixed(2)} USD
                  </div>
                 
                 <p className="text-sm text-[color:var(--text-secondary)]">
-                  {hasOnlyComplements 
+                  {hasOnlyComplements
                     ? 'Total con flete y gestión incluidos'
-                    : 'Total con Army Bomb + flete internacional + FEE de servicio incluidos'
+                    : isPeru
+                      ? 'Total del Army Bomb con gestión incluida'
+                      : 'Total con Army Bomb + flete internacional + tarifa de gestión incluidos'
                   }
                 </p>
                 
@@ -195,9 +204,9 @@ export default function CountryPage({ params }: { params: Promise<{ country: str
               con entrega vía DHL Express a {cfg.cities && (cfg.cities as string[]).slice(0, 3).join(', ')} y todo el resto de {cfg.country}.
             </p>
             <p>
-El precio total de <strong className="text-[color:var(--accent-gold)]">{cfg.basePrice}</strong> incluye el producto oficial,
-               flete internacional desde Corea del Sur, nuestra tarifa de gestión profesional y comisión de pasarela (5%).
-              Más de <strong>47 ARMY de {cfg.country}</strong> ya han confiado en nuestro servicio con calificación promedio de 4.9/5.
+              El precio total de <strong className="text-[color:var(--accent-gold)]">${heroPrice.toFixed(2)} USD</strong> incluye el producto base <strong className="text-[color:var(--accent-gold)]">{cfg.basePrice}</strong>,
+              flete internacional desde Corea del Sur ({shippingAmount}), tarifa de gestión profesional ({serviceFeeAmount}) y comisión de pasarela ({commissionLabel}).
+              Más de <strong>{reviews[(country as keyof typeof reviews)]?.length || reviews.peru.length} ARMY de {cfg.country}</strong> ya han confiado en nuestro servicio con calificación promedio de 4.9/5.
             </p>
             <h3 className="text-xl font-bold mt-8 text-[color:var(--text-primary)]">
               Envío del Army Bomb BTS a {cfg.country}
@@ -217,8 +226,8 @@ El precio total de <strong className="text-[color:var(--accent-gold)]">{cfg.base
             </h3>
 <p>
                El <strong className="text-[color:var(--text-primary)]">precio del Army Bomb BTS en {cfg.country}</strong> es de
-               {' '}<strong className="text-[color:var(--accent-gold)]">{cfg.basePrice}</strong> total (~ equivalente local según tipo de cambio del día).
-               Este precio incluye: Light Stick oficial Ver.4 ($35), flete internacional DHL ($49.50), tarifa de gestión Personal Shopper ($39) y comisión de pasarela (5%).
+               {' '}<strong className="text-[color:var(--accent-gold)]">${heroPrice.toFixed(2)} USD</strong> total (~ equivalente local según tipo de cambio del día).
+               Este precio incluye: Light Stick oficial Ver.4 ({cfg.basePrice}), flete internacional DHL ({shippingAmount}), tarifa de gestión Personal Shopper ({serviceFeeAmount}) y comisión de pasarela ({commissionLabel}).
                Sin sorpresas ni cargos ocultos.
              </p>
           </div>

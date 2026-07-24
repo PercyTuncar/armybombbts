@@ -23,7 +23,7 @@ export const COUNTRY_CONFIG: Record<string, CountryConfig> = {
     currency: 'USD',
     locale: 'es-PE',
     hreflang: 'es-PE',
-    basePrice: '$129.68 USD',
+    basePrice: '$205.50 USD',
     phone: '+51',
     flag: '🇵🇪',
     googleDomain: 'google.com.pe',
@@ -56,7 +56,7 @@ export const COUNTRY_CONFIG: Record<string, CountryConfig> = {
     currency: 'USD',
     locale: 'es-CL',
     hreflang: 'es-CL',
-    basePrice: '$129.68 USD',
+    basePrice: '$205.50 USD',
     phone: '+56',
     flag: '🇨🇱',
     googleDomain: 'google.cl',
@@ -89,7 +89,7 @@ export const COUNTRY_CONFIG: Record<string, CountryConfig> = {
     currency: 'USD',
     locale: 'es-CO',
     hreflang: 'es-CO',
-    basePrice: '$129.68 USD',
+    basePrice: '$205.50 USD',
     phone: '+57',
     flag: '🇨🇴',
     googleDomain: 'google.com.co',
@@ -123,7 +123,7 @@ export const COUNTRY_CONFIG: Record<string, CountryConfig> = {
     currency: 'USD',
     locale: 'es-AR',
     hreflang: 'es-AR',
-    basePrice: '$129.68 USD',
+    basePrice: '$205.50 USD',
     phone: '+54',
     flag: '🇦🇷',
     googleDomain: 'google.com.ar',
@@ -153,15 +153,33 @@ export const COUNTRY_CONFIG: Record<string, CountryConfig> = {
 }
 
 export const PRODUCT_PRICES = {
-  armyBomb: 35,
+  armyBomb: 205.50,
   cradle: 22,
   partsBts: 13,
   partsArmy: 13
 }
 
 export const FIXED_COSTS = {
-  internationalShipping: 49.50,
-  serviceFee: 39
+  internationalShipping: 69.50,
+  serviceFee: 15
+}
+
+export const COMMISSION_RATE = 0.05
+
+export function calculateSubtotal(productTotal: number, country: string = 'other') {
+  if (country === 'peru') {
+    return parseFloat(productTotal.toFixed(2))
+  }
+  return parseFloat((productTotal + FIXED_COSTS.internationalShipping + FIXED_COSTS.serviceFee).toFixed(2))
+}
+
+export function calculateOrderTotal(productTotal: number, country: string = 'other') {
+  const subtotal = calculateSubtotal(productTotal, country)
+  if (country === 'peru') {
+    return subtotal
+  }
+  const commission = subtotal * COMMISSION_RATE
+  return parseFloat((subtotal + commission).toFixed(2))
 }
 
 export const SITE_INFO = {

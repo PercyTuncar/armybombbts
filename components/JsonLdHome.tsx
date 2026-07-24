@@ -1,4 +1,4 @@
-import { COUNTRY_CONFIG, FIXED_COSTS, SITE_INFO } from '../lib/constants'
+import { calculateOrderTotal, COUNTRY_CONFIG, FIXED_COSTS, SITE_INFO } from '../lib/constants'
 import type { Review } from '../lib/types'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://armybombbts.com'
@@ -6,9 +6,10 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://armybombbts.com'
 export default function JsonLdHome({ reviews = [] as Review[] }: { reviews?: Review[] }) {
   const productImage = `${SITE_URL}${SITE_INFO.productImage}`
   const shippingPrice = FIXED_COSTS.internationalShipping.toFixed(2)
-  const subtotalPrice = FIXED_COSTS.internationalShipping + FIXED_COSTS.serviceFee + 35
-  const totalPrice = parseFloat((subtotalPrice * 1.05).toFixed(2))
-  const reviewCount = Math.max(reviews.length, SITE_INFO.reviewCount)
+  const baseProductPrice = 205.50
+  const peruPrice = calculateOrderTotal(baseProductPrice, 'peru')
+  const otherCountryPrice = calculateOrderTotal(baseProductPrice, 'other')
+  const reviewCount = reviews.length
   const ratingValue = SITE_INFO.ratingValue
 
   const countriesArray = Object.values(COUNTRY_CONFIG)
@@ -44,7 +45,7 @@ export default function JsonLdHome({ reviews = [] as Review[] }: { reviews?: Rev
       'BTS Army Bomb',
       'Light Stick BTS'
     ],
-    description: `BTS Official Light Stick Ver.4 (Army Bomb) — Servicio de Personal Shopper independiente con envío internacional a Perú, Chile, Colombia y Argentina. Precio total desde $${totalPrice.toFixed(2)} USD incluyendo gestión completa, flete internacional ($${shippingPrice}) desde Weverse y entrega vía DHL.`,
+    description: `BTS Official Light Stick Ver.4 (Army Bomb) — Servicio de Personal Shopper independiente con envío internacional a Perú, Chile, Colombia y Argentina. Precio base desde $${baseProductPrice.toFixed(2)} USD, con total desde $${peruPrice.toFixed(2)} USD en Perú y $${otherCountryPrice.toFixed(2)} USD en los demás países.`,
     image: [
       productImage,
       `${SITE_URL}/images/cradle.jpg`,
@@ -78,14 +79,14 @@ export default function JsonLdHome({ reviews = [] as Review[] }: { reviews?: Rev
 offers: {
        '@type': 'AggregateOffer',
        priceCurrency: 'USD',
-       lowPrice: totalPrice.toFixed(2),
-       highPrice: '159.08',
+       lowPrice: peruPrice.toFixed(2),
+       highPrice: otherCountryPrice.toFixed(2),
        offerCount: countriesArray.length,
        offers: countriesArray.map((c) => ({
          '@type': 'Offer',
          url: `${SITE_URL}/${c.country.toLowerCase().replace('ú', 'u').replace('é', 'e')}`,
          priceCurrency: 'USD',
-         price: totalPrice.toFixed(2),
+         price: c.country.toLowerCase() === 'perú' || c.country.toLowerCase() === 'peru' ? peruPrice.toFixed(2) : otherCountryPrice.toFixed(2),
         availability: 'https://schema.org/InStock',
         itemCondition: 'https://schema.org/NewCondition',
         areaServed: { '@type': 'Country', name: c.country, identifier: c.countryCode }
@@ -122,7 +123,7 @@ offers: {
         name: '¿Cuánto cuesta el Army Bomb BTS en Latinoamérica?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `El precio del Army Bomb BTS Ver.4 desde $${totalPrice.toFixed(2)} USD incluye el producto oficial ($35), flete internacional desde Weverse ($${shippingPrice}), tarifa de gestión ($${FIXED_COSTS.serviceFee}) y comisión de pasarela (5%). Disponible para Perú, Chile, Colombia y Argentina.`
+          text: `El precio del Army Bomb BTS Ver.4 desde $${peruPrice.toFixed(2)} USD en Perú y $${otherCountryPrice.toFixed(2)} USD en los demás países incluye el producto base ($${baseProductPrice.toFixed(2)} USD), flete internacional desde Weverse ($${shippingPrice}), tarifa de gestión ($${FIXED_COSTS.serviceFee.toFixed(2)}) y comisión de pasarela (5%). Disponible para Perú, Chile, Colombia y Argentina.`
         }
       },
       {
@@ -146,7 +147,7 @@ offers: {
         name: '¿Es seguro comprar a través de Personal Shopper?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Sí. Operamos como servicio independiente de gestión de compras. Mantenemos comunicación constante por WhatsApp, enviamos comprobantes en cada paso y tenemos más de 47 reseñas verificadas con calificación promedio de 4.9/5.'
+          text: `Sí. Operamos como servicio independiente de gestión de compras. Mantenemos comunicación constante por WhatsApp, enviamos comprobantes en cada paso y tenemos ${reviewCount} reseñas verificadas con calificación promedio de 4.9/5.`
         }
       },
       {

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Menu, X, Sparkles, ShieldCheck, ShoppingCart } from 'lucide-react'
 import { useCart } from '../hooks/useCart'
@@ -14,8 +14,14 @@ const navItems = [
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [hasMounted, setHasMounted] = useState(false)
   const { items, open } = useCart()
-  const itemCount = items.reduce((sum, it) => sum + it.quantity, 0)
+
+  useEffect(() => {
+    setHasMounted(true)
+  }, [])
+
+  const itemCount = hasMounted ? items.reduce((sum, it) => sum + it.quantity, 0) : 0
 
   return (
     <header className="sticky top-0 z-40 border-b border-[color:var(--border)]/50 bg-[color:var(--bg-primary)]/95 backdrop-blur-xl">

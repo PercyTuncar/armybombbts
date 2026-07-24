@@ -12,7 +12,7 @@ import type { CountryKey, ProductType } from '../lib/types'
 import {
   X, ShoppingCart, Package, Truck, CreditCard, ArrowRight, Sparkles,
   Plus, Check, ArrowLeft, Gift, User, Phone, MapPin, Mail, Lock,
-  CheckCircle2, AlertCircle, Send
+  CheckCircle2, AlertCircle, Send, Minus, Plus as PlusIcon
 } from 'lucide-react'
 type ModalStep = 'cart' | 'complements' | 'shipping' | 'weverse' | 'confirm'
 
@@ -87,22 +87,19 @@ type ShippingForm = z.infer<typeof ShippingSchema>
 type WeverseForm = z.infer<typeof WeverseSchema>
 type ConfirmForm = z.infer<typeof ConfirmSchema>
 
-export default function CartModal({ country }: { country: string }) {
+export default function CartModal() {
   const {
     items, addItem, removeItem, productTotal,
-    isOpen, close, hasMainProduct, clear
+    isOpen, close, hasMainProduct, clear,
+    country, setCountry, getMaxQuantity, updateQuantity
   } = useCart()
 
   const [step, setStep] = useState<ModalStep>('cart')
-  const [selectedCountry, setSelectedCountry] = useState<CountryKey>(country as CountryKey)
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  useEffect(() => {
-    setSelectedCountry(country as CountryKey)
-  }, [country])
   const hasOnlyComplements = !hasMainProduct && items.length > 0
-  const isPeru = selectedCountry === 'peru'
-  const selectedCountryLabel = COUNTRY_OPTIONS.find((option) => option.value === selectedCountry)?.label ?? 'tu país'
+  const isPeru = country === 'peru'
+  const selectedCountryLabel = COUNTRY_OPTIONS.find((option) => option.value === country)?.label ?? 'tu país'
   const shippingAmount = isPeru ? 0 : FIXED_COSTS.internationalShipping
   const serviceFeeAmount = isPeru ? 0 : FIXED_COSTS.serviceFee
   const subtotalBeforeCommission = productTotal + shippingAmount + serviceFeeAmount
@@ -193,7 +190,7 @@ export default function CartModal({ country }: { country: string }) {
     }))
 
     const order = {
-      country: selectedCountry,
+      country: country,
       cradle: items.some((it) => it.id === 'cradle'),
       partsBts: items.some((it) => it.id === 'parts-bts'),
       partsArmy: items.some((it) => it.id === 'parts-army'),
@@ -354,27 +351,66 @@ export default function CartModal({ country }: { country: string }) {
               ) : (
                 <>
                   <div className="space-y-3">
-                    {items.map((it) => (
-                      <div key={it.id} className="rounded-xl bg-[color:var(--bg-card)] p-3 sm:p-4 flex gap-3 sm:gap-4">
-                        <div className="flex-1 min-w-0">
-                          <div className="font-medium text-sm sm:text-base">{it.name}</div>
-                          <div className="text-xs sm:text-sm text-[color:var(--text-secondary)] mt-1">
-                            {it.type === 'complement' ? 'Accesorio' : 'Producto'} · Cant: {it.quantity}
+                    {items.map((it) => {
+                      const isMainProduct = it.id === 'army-bomb-v4'
+                      const maxQty = isMainProduct ? getMaxQuantity(it.id) : 1
+                      // Quantity selector (-/+) is only enabled for Peru's main product (max 3).
+                      // Every other country/product is capped at 1 unit and cannot be incremented.
+                      const showQtyControls = isMainProduct && isPeru
+                      
+                      return (
+                        <div key={it.id} className="rounded-xl bg-[color:var(--bg-card)] p-3 sm:p-4 flex gap-3 sm:gap-4">
+                          <div className="flex-1 min-w-0">
+                            <div className="font-medium text-sm sm:text-base">{it.name}</div>
+                            <div className="text-xs sm:text-sm text-[color:var(--text-secondary)] mt-1">
+                              {it.type === 'complement' ? 'Accesorio' : 'Producto'} · Cant: {it.quantity}
+                            </div>
+                            {isMainProduct && !isPeru && (
+                              <div className="mt-1 inline-flex items-center gap-1 text-[10px] sm:text-xs text-[color:var(--text-secondary)] bg-[color:var(--bg-primary)]/60 border border-[color:var(--border)] rounded-full px-2 py-0.5">
+                                Máximo 1 unidad por pedido en {selectedCountryLabel}
+                              </div>
+                            )}
+                          </div>
+                          <div className="text-right flex-shrink-0">
+                            <div className="font-mono text-sm sm:text-lg text-[color:var(--accent-gold)] font-bold">
+                              ${(it.price * it.quantity).toFixed(2)}
+                            </div>
+                            {showQtyControls ? (
+                              <div className="mt-2 flex items-center justify-end gap-2">
+                                <button
+                                  onClick={() => updateQuantity(it.id, it.quantity - 1)}
+                                  disabled={it.quantity <= 1}
+                                  className="w-8 h-8 rounded-lg bg-[color:var(--bg-primary)] border border-[color:var(--border)] text-[color:var(--text-primary)] hover:bg-[color:var(--accent-gold)] hover:border-[color:var(--accent-gold)] hover:text-black disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+                                  aria-label="Disminuir cantidad"
+                                >
+                                  <span className="text-lg font-bold">-</span>
+                                </button>
+                                <span className="w-10 text-center font-mono text-sm text-[color:var(--text-primary)]">{it.quantity}</span>
+                                <button
+                                  onClick={() => updateQuantity(it.id, it.quantity + 1)}
+                                  disabled={it.quantity >= maxQty}
+                                  className="w-8 h-8 rounded-lg bg-[color:var(--bg-primary)] border border-[color:var(--border)] text-[color:var(--text-primary)] hover:bg-[color:var(--accent-gold)] hover:border-[color:var(--accent-gold)] hover:text-black disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+                                  aria-label="Aumentar cantidad"
+                                >
+                                  <span className="text-lg font-bold">+</span>
+                                </button>
+                                <span className="text-xs text-[color:var(--text-secondary)]">Máx: {maxQty}</span>
+                              </div>
+                            ) : isMainProduct ? (
+                              <div className="mt-2 text-xs text-[color:var(--text-secondary)]">
+                                Cantidad fija: 1
+                              </div>
+                            ) : null}
+                            <button
+                              onClick={() => removeItem(it.id)}
+                              className="mt-1 text-xs text-[color:var(--text-secondary)] hover:text-red-400"
+                            >
+                              Eliminar
+                            </button>
                           </div>
                         </div>
-                        <div className="text-right flex-shrink-0">
-                          <div className="font-mono text-sm sm:text-lg text-[color:var(--accent-gold)] font-bold">
-                            ${(it.price * it.quantity).toFixed(2)}
-                          </div>
-                          <button
-                            onClick={() => removeItem(it.id)}
-                            className="mt-1 text-xs text-[color:var(--text-secondary)] hover:text-red-400"
-                          >
-                            Eliminar
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+                      )
+                    })}
                   </div>
 
 <div className="rounded-xl bg-[color:var(--bg-card)] p-4 space-y-3 text-sm">
@@ -382,11 +418,11 @@ export default function CartModal({ country }: { country: string }) {
                        <label className="block text-xs font-semibold uppercase tracking-wide text-[color:var(--text-secondary)] mb-2">
                          Selecciona tu país
                        </label>
-                       <select
-                         value={selectedCountry}
-                         onChange={(e) => setSelectedCountry(e.target.value as CountryKey)}
-                         className="w-full rounded-xl border border-[color:var(--border)] bg-[color:var(--bg-primary)]/60 px-3 py-2 text-sm text-[color:var(--text-primary)] focus:border-[color:var(--accent-gold)] focus:outline-none"
-                       >
+<select
+                          value={country}
+                          onChange={(e) => setCountry(e.target.value as CountryKey)}
+                          className="w-full rounded-xl border border-[color:var(--border)] bg-[color:var(--bg-primary)]/60 px-3 py-2 text-sm text-[color:var(--text-primary)] focus:border-[color:var(--accent-gold)] focus:outline-none"
+                        >
                          {COUNTRY_OPTIONS.map((option) => (
                            <option key={option.value} value={option.value}>
                              {option.label}

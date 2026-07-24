@@ -15,17 +15,28 @@ import DisclaimerBox from '../../components/DisclaimerBox'
 import { ShieldCheck, Truck, Package, CalendarDays, Zap, Users } from 'lucide-react'
 
 export default function CountryPage({ params }: { params: Promise<{ country: string }> }) {
-  const { addItem, open, items, productTotal, totalPart1, hasMainProduct, complementaryOnlyTotal } = useCart()
+  const { addItem, open, items, productTotal, totalPart1, hasMainProduct, complementaryOnlyTotal, getMaxQuantity, setCountry } = useCart()
   const { country } = React.use(params)
   const cfg = COUNTRY_CONFIG[country] || { country: country }
+  const urlCountry = country as 'peru' | 'chile' | 'colombia' | 'argentina'
+
+  // Sync context country to the URL's country on mount / navigation
+  React.useEffect(() => {
+    setCountry(urlCountry)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlCountry])
+
+  const maxQty = getMaxQuantity('army-bomb-v4', urlCountry)
+  const currentQty = items.find(it => it.id === 'army-bomb-v4')?.quantity || 0
+  const isAtMax = currentQty >= maxQty
+  const isPeru = country === 'peru'
 
   const addArmyBomb = () => {
-    addItem({ id: 'army-bomb-v4', name: 'Army Bomb VER.4', price: PRODUCT_PRICES.armyBomb, quantity: 1, type: 'main' })
+    addItem({ id: 'army-bomb-v4', name: 'Army Bomb VER.4', price: PRODUCT_PRICES.armyBomb, quantity: 1, type: 'main' }, urlCountry)
     open()
   }
 
   const hasOnlyComplements = !hasMainProduct && items.length > 0
-  const isPeru = country === 'peru'
   const heroPrice = isPeru
     ? PRODUCT_PRICES.armyBomb
     : calculateOrderTotal(PRODUCT_PRICES.armyBomb, country)
@@ -94,18 +105,34 @@ export default function CountryPage({ params }: { params: Promise<{ country: str
                   <span>Flete internacional incluido</span>
                 </div>
                 
-                <div className="flex items-center gap-3 text-sm text-[color:var(--text-secondary)]">
-                  <Zap className="w-4 h-4 text-[color:var(--accent-pink)]" />
-                  <span>Entrega Junio - Julio 2026</span>
+<div className="flex items-center gap-3 text-sm text-[color:var(--text-secondary)]">
+                    <Zap className="w-4 h-4 text-[color:var(--accent-pink)]" />
+                    <span>Entrega Junio - Julio 2026</span>
+                  </div>
                 </div>
-              </div>
 
               <button 
-                onClick={addArmyBomb} 
-                className="shimmer-gold text-black font-bold py-4 px-8 rounded-2xl text-lg transition transform hover:scale-105 active:scale-95 inline-flex items-center gap-2"
+                onClick={addArmyBomb}
+                disabled={isAtMax}
+className={`shimmer-gold text-black font-bold py-4 px-8 rounded-2xl text-lg transition transform hover:scale-105 active:scale-95 inline-flex items-center gap-2 ${
+                   isAtMax ? 'opacity-50 cursor-not-allowed' : ''
+                 }`}
               >
                 <Package className="w-5 h-5" />
-                AGREGAR AL CARRITO
+                {isAtMax ? (
+                  <>
+                    <span className="text-sm">✓ Agregado (Máx {maxQty})</span>
+                  </>
+                ) : isPeru && currentQty > 0 ? (
+                  <>
+                    <span>AGREGAR AL CARRITO</span>
+                    <span className="bg-black/20 px-2 py-0.5 rounded text-sm font-mono">{currentQty} / {maxQty}</span>
+                  </>
+                ) : (
+                  <>
+                    AGREGAR AL CARRITO
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -242,7 +269,7 @@ export default function CountryPage({ params }: { params: Promise<{ country: str
 
       <Footer />
 
-      <CartModal country={country} />
+      <CartModal />
     </main>
   )
 }

@@ -15,25 +15,18 @@ function StarIcon({ filled }: { filled?: boolean }) {
 }
 
 function PartialStar({ fill }: { fill: number }) {
-  // fill is a number between 0 and 1
   const percentage = Math.max(0, Math.min(1, fill)) * 100
-
   return (
     <div className="relative inline-block w-4 h-4" aria-hidden>
-      {/* Empty star (background) */}
       <Star className="absolute inset-0 w-4 h-4 text-[color:var(--text-muted)]" />
-      {/* Filled star clipped to percentage */}
-      <div
-        className="absolute inset-0 overflow-hidden"
-        style={{ width: `${percentage}%` }}
-      >
+      <div className="absolute inset-0 overflow-hidden" style={{ width: `${percentage}%` }}>
         <Star className="w-4 h-4 fill-[color:var(--accent-gold)] text-[color:var(--accent-gold)]" />
       </div>
     </div>
   )
 }
 
-function RatingStars({ rating, size = 4 }: { rating: number; size?: number }) {
+function RatingStars({ rating }: { rating: number }) {
   return (
     <div className="flex items-center">
       {Array.from({ length: 5 }).map((_, i) => {
@@ -44,7 +37,13 @@ function RatingStars({ rating, size = 4 }: { rating: number; size?: number }) {
   )
 }
 
-export default function ReviewsSection({ reviews = [] as Review[] }: { reviews?: Review[] }) {
+export default function ReviewsSection({
+  reviews = [] as Review[],
+  title = 'Lo que dicen nuestras ARMY'
+}: {
+  reviews?: Review[]
+  title?: string
+}) {
   const reviewCount = reviews.length
   const avg = (reviews.reduce((s, r) => s + r.rating, 0) / Math.max(1, reviewCount)).toFixed(1)
   const isMobile = useMediaQuery('(max-width: 639px)')
@@ -52,8 +51,7 @@ export default function ReviewsSection({ reviews = [] as Review[] }: { reviews?:
 
   const scroll = (direction: 'left' | 'right') => {
     if (scrollRef.current) {
-      const scrollAmount = direction === 'left' ? -300 : 300
-      scrollRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' })
+      scrollRef.current.scrollBy({ left: direction === 'left' ? -300 : 300, behavior: 'smooth' })
     }
   }
 
@@ -62,7 +60,7 @@ export default function ReviewsSection({ reviews = [] as Review[] }: { reviews?:
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold" style={{ fontFamily: 'var(--font-sora), sans-serif' }}>
-            Lo que dicen nuestras ARMY
+            {title}
           </h2>
           <div className="flex items-center gap-4 mt-3">
             <div className="flex items-center gap-2">
@@ -72,17 +70,17 @@ export default function ReviewsSection({ reviews = [] as Review[] }: { reviews?:
             <span className="text-sm text-[color:var(--text-secondary)]">{reviewCount} reseñas verificadas</span>
           </div>
         </div>
-        
+
         {isMobile && (
           <div className="flex gap-2">
-            <button 
+            <button
               onClick={() => scroll('left')}
               className="p-2 rounded-lg bg-[color:var(--bg-card)] hover:bg-[color:var(--border)] transition-colors"
               aria-label="Anterior"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <button 
+            <button
               onClick={() => scroll('right')}
               className="p-2 rounded-lg bg-[color:var(--bg-card)] hover:bg-[color:var(--border)] transition-colors"
               aria-label="Siguiente"
@@ -94,14 +92,11 @@ export default function ReviewsSection({ reviews = [] as Review[] }: { reviews?:
       </div>
 
       <div className="relative reviews-scroll-wrapper">
-        <div 
-          ref={scrollRef}
-          className="reviews-scroll"
-        >
+        <div ref={scrollRef} className="reviews-scroll">
           <div className="reviews-track">
             {reviews.map((r, i) => (
-              <article 
-                key={i} 
+              <article
+                key={i}
                 className="p-6 bg-gradient-to-b from-[color:var(--bg-card)] to-[color:var(--bg-elevated)] rounded-2xl min-w-[280px] max-w-[320px] flex flex-col h-full"
               >
                 <div className="flex-1">
@@ -121,12 +116,10 @@ export default function ReviewsSection({ reviews = [] as Review[] }: { reviews?:
                       ))}
                     </div>
                   </div>
-                  
                   <p className="text-sm text-[color:var(--text-secondary)] leading-relaxed line-clamp-4">
                     {r.text}
                   </p>
                 </div>
-                
                 <div className="mt-4 pt-4 border-t border-[color:var(--border)]/50">
                   <span className="inline-flex items-center gap-1 text-xs text-[color:var(--success)] font-semibold">
                     <span className="w-2 h-2 bg-[color:var(--success)] rounded-full" />

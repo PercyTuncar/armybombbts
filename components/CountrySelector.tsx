@@ -38,7 +38,7 @@ export default function CountrySelector() {
             <div className="mt-4 pt-4 border-t border-[color:var(--border)]/50">
               <div className="flex justify-between items-center">
                 <span className="text-sm text-[color:var(--text-secondary)]">Desde</span>
-                <span className="text-lg font-mono text-[color:var(--accent-gold)]">{cfg.basePrice} USD</span>
+                <span className="text-lg font-mono text-[color:var(--accent-gold)]">{cfg.basePrice}</span>
               </div>
             </div>
           </Link>

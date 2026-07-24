@@ -4,10 +4,10 @@ import React from 'react'
 import { Shield, FileText, Sparkles } from 'lucide-react'
 
 const footerLinks = [
-  { href: '/peru', label: 'Perú' },
-  { href: '/chile', label: 'Chile' },
-  { href: '/colombia', label: 'Colombia' },
-  { href: '/argentina', label: 'Argentina' }
+  { href: '/peru', label: 'Army Bomb BTS en Perú' },
+  { href: '/chile', label: 'Army Bomb BTS en Chile' },
+  { href: '/colombia', label: 'Army Bomb BTS en Colombia' },
+  { href: '/argentina', label: 'Army Bomb BTS en Argentina' }
 ]
 
 const legalLinks = [

@@ -17,7 +17,7 @@ export default function JsonLdHome({ reviews = [] as Review[] }: { reviews?: Rev
   const website = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    '@id': `${SITE_URL}#website`,
+    '@id': `${SITE_URL}/#website`,
     url: SITE_URL,
     name: SITE_INFO.name,
     alternateName: ['Army Bomb BTS Personal Shopper', 'BTS Light Stick LATAM'],
@@ -25,7 +25,7 @@ export default function JsonLdHome({ reviews = [] as Review[] }: { reviews?: Rev
     inLanguage: ['es-PE', 'es-CL', 'es-CO', 'es-AR', 'es'],
     publisher: {
       '@type': 'Organization',
-      '@id': `${SITE_URL}#organization`
+      '@id': `${SITE_URL}/#organization`
     },
     potentialAction: {
       '@type': 'SearchAction',

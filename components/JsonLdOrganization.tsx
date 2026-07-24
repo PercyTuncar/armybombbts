@@ -6,7 +6,7 @@ export default function JsonLdOrganization() {
   const org = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    '@id': `${SITE_URL}#organization`,
+    '@id': `${SITE_URL}/#organization`,
     name: SITE_INFO.name,
     legalName: SITE_INFO.legalName,
     alternateName: ['Army Bomb BTS Personal Shopper', 'BTS Light Stick LATAM'],
@@ -22,6 +22,11 @@ export default function JsonLdOrganization() {
     foundingDate: SITE_INFO.founded,
     email: SITE_INFO.email,
     telephone: SITE_INFO.whatsapp,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Lima',
+      addressCountry: 'PE'
+    },
     contactPoint: [
       {
         '@type': 'ContactPoint',
@@ -61,5 +66,22 @@ export default function JsonLdOrganization() {
     ]
   }
 
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />
+  const website = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    url: SITE_URL,
+    name: SITE_INFO.name,
+    alternateName: ['Army Bomb BTS Personal Shopper', 'BTS Light Stick LATAM'],
+    description: SITE_INFO.description,
+    inLanguage: ['es-PE', 'es-CL', 'es-CO', 'es-AR', 'es'],
+    publisher: { '@id': `${SITE_URL}/#organization` }
+  }
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website) }} />
+    </>
+  )
 }

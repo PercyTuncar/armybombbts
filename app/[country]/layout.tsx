@@ -18,8 +18,8 @@ export async function generateMetadata({
   const config = COUNTRY_CONFIG[country] || COUNTRY_CONFIG.peru
   const url = `${SITE_URL}/${country}`
 
-  const title = `Army Bomb BTS - ${config.country}`
-  const description = `Compra el Army Bomb BTS Ver.4 oficial desde ${config.country}. Servicio Personal Shopper desde ${config.basePrice} USD con envío DHL incluido a ${config.cities.slice(0, 3).join(', ')} y todo ${config.country}. Preventa activa, entrega Jun. 2026.`
+  const title = `Army Bomb BTS ${config.country} 2026 — Precio ${config.basePrice} y Envío DHL`
+  const description = `Compra el Army Bomb BTS Ver.4 oficial en ${config.country} desde ${config.basePrice}. Envío DHL Express a ${config.cities.slice(0, 2).join(' y ')}. Gestión 100% segura en Weverse. Preventa activa, entrega Jun. 2026.`
 
   return {
     title,
@@ -42,7 +42,7 @@ export async function generateMetadata({
     openGraph: {
       type: 'website',
       title: `Army Bomb BTS - ${config.country}`,
-      description: `Servicio Personal Shopper para ${config.country}. Compra el Army Bomb BTS desde ${config.basePrice} USD con gestión completa en Weverse y envío internacional DHL.`,
+      description: `Servicio Personal Shopper para ${config.country}. Compra el Army Bomb BTS desde ${config.basePrice} con gestión completa en Weverse y envío internacional DHL Express.`,
       url,
       siteName: SITE_INFO.name,
       locale: config.locale,
@@ -59,7 +59,7 @@ export async function generateMetadata({
     twitter: {
       card: 'summary_large_image',
       title: `Army Bomb BTS - ${config.country}`,
-      description: `Compra segura desde ${config.basePrice} USD con envío internacional a ${config.country}`,
+      description: `Compra segura desde ${config.basePrice} con envío internacional DHL a ${config.country}`,
       images: [`${SITE_URL}${SITE_INFO.productImage}`]
     },
     robots: {

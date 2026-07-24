@@ -1,4 +1,5 @@
 import { calculateOrderTotal, FIXED_COSTS, COUNTRY_CONFIG, SITE_INFO } from '../lib/constants'
+import { COUNTRY_CONTENT } from '../lib/country-content'
 import type { Review } from '../lib/types'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://armybombbts.com'
@@ -11,14 +12,21 @@ export default function JsonLdProduct({
   reviews?: Review[]
 }) {
   const cfg = COUNTRY_CONFIG[country] || COUNTRY_CONFIG.peru
+  const content = COUNTRY_CONTENT[country] || COUNTRY_CONTENT.peru
   const pageUrl = `${SITE_URL}/${country}`
   const productImage = `${SITE_URL}${SITE_INFO.productImage}`
   const productPrice = 205.50
   const totalPrice = calculateOrderTotal(productPrice, country)
-  const shippingPrice = FIXED_COSTS.internationalShipping.toFixed(2)
+  const shippingPrice = country === 'peru' ? '0.00' : FIXED_COSTS.internationalShipping.toFixed(2)
 
   const reviewCount = reviews.length
   const ratingValue = SITE_INFO.ratingValue
+
+  // Merge exclusive + common FAQ for this country
+  const allFAQ = [
+    ...(content.exclusiveFAQ || []),
+    ...(content.commonFAQ || [])
+  ]
 
   const product = {
     '@context': 'https://schema.org',
@@ -31,7 +39,7 @@ export default function JsonLdProduct({
       'BTS Army Bomb',
       `Army Bomb ${cfg.country}`
     ],
-    description: `BTS Official Light Stick Ver.4 (Army Bomb) — Servicio de Personal Shopper independiente con envío internacional a ${cfg.country}. Precio total desde $${totalPrice.toFixed(2)} USD que incluye el producto base ($${productPrice.toFixed(2)} USD), flete internacional ($${shippingPrice}), tarifa de gestión ($${FIXED_COSTS.serviceFee.toFixed(2)}) y comisión pasarela (5%). Compra segura, gestión profesional en Weverse, envío vía DHL.`,
+    description: `BTS Official Light Stick Ver.4 (Army Bomb) — Servicio de Personal Shopper independiente con envío internacional a ${cfg.country}. Precio total ${cfg.basePrice} que incluye el producto base ($${productPrice.toFixed(2)} USD), flete internacional ($${shippingPrice} USD), tarifa de gestión ($${FIXED_COSTS.serviceFee.toFixed(2)} USD) y comisión pasarela (5%). Compra segura, gestión profesional en Weverse, envío vía DHL Express. ${content.transitText}`,
     image: [
       productImage,
       `${SITE_URL}/images/cradle.jpg`,
@@ -62,26 +70,11 @@ export default function JsonLdProduct({
       }
     },
     additionalProperty: [
-      {
-        '@type': 'PropertyValue',
-        name: 'Versión',
-        value: 'Ver.4'
-      },
-      {
-        '@type': 'PropertyValue',
-        name: 'Tipo',
-        value: 'Official Light Stick'
-      },
-      {
-        '@type': 'PropertyValue',
-        name: 'Origen',
-        value: 'Corea del Sur (Weverse)'
-      },
-      {
-        '@type': 'PropertyValue',
-        name: 'Servicio',
-        value: 'Personal Shopper Internacional'
-      }
+      { '@type': 'PropertyValue', name: 'Versión', value: 'Ver.4' },
+      { '@type': 'PropertyValue', name: 'Tipo', value: 'Official Light Stick' },
+      { '@type': 'PropertyValue', name: 'Origen', value: 'Corea del Sur (Weverse)' },
+      { '@type': 'PropertyValue', name: 'Servicio', value: 'Personal Shopper Internacional' },
+      { '@type': 'PropertyValue', name: 'Aduana local', value: content.customsAgency }
     ],
     offers: {
       '@type': 'Offer',
@@ -98,11 +91,7 @@ export default function JsonLdProduct({
       priceValidUntil: '2026-12-31',
       availability: 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
-      seller: {
-        '@type': 'Organization',
-        name: SITE_INFO.legalName,
-        url: SITE_URL
-      },
+      seller: { '@id': `${SITE_URL}/#organization` },
       areaServed: {
         '@type': 'Country',
         name: cfg.country,
@@ -134,8 +123,8 @@ export default function JsonLdProduct({
           },
           transitTime: {
             '@type': 'QuantitativeValue',
-            minValue: 7,
-            maxValue: 21,
+            minValue: content.transitMin,
+            maxValue: content.transitMax,
             unitCode: 'DAY'
           }
         }
@@ -176,72 +165,14 @@ export default function JsonLdProduct({
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     '@id': `${pageUrl}#faq`,
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: `¿Cuánto cuesta el Army Bomb BTS en ${cfg.country}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `El precio total del Army Bomb BTS Ver.4 en ${cfg.country} desde $${totalPrice.toFixed(2)} USD incluye: producto base ($${productPrice.toFixed(2)} USD), flete internacional desde Weverse ($${shippingPrice} USD), tarifa de gestión ($${FIXED_COSTS.serviceFee.toFixed(2)} USD) y comisión de pasarela (5%).`
-        }
-      },
-      {
-        '@type': 'Question',
-        name: `¿Cómo comprar el Army Bomb BTS desde ${cfg.country}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `Para comprar el Army Bomb BTS desde ${cfg.country} usa nuestro servicio de Personal Shopper: 1) Selecciona el producto, 2) Completa tus datos de envío, 3) Te enviamos el link de pago por WhatsApp, 4) Gestionamos la compra en Weverse y coordinamos el envío internacional vía DHL hasta ${cfg.city}.`
-        }
-      },
-      {
-        '@type': 'Question',
-        name: '¿Es seguro comprar el Army Bomb a través de Personal Shopper?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `Sí, es totalmente seguro. Actuamos como intermediarios de compra autorizados en Weverse. Gestionamos todo el proceso de forma transparente, te enviamos comprobantes en cada etapa y mantenemos comunicación constante por WhatsApp hasta que recibas tu Army Bomb. Tenemos ${reviewCount} reseñas verificadas para esta ruta.`
-        }
-      },
-      {
-        '@type': 'Question',
-        name: '¿Qué pasa si no tengo cuenta Weverse?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'No te preocupes. Si no tienes cuenta Weverse, nosotros creamos una cuenta gratuita a tu nombre para gestionar la compra. Solo necesitas darnos tus datos de envío y nosotros nos encargamos del resto.'
-        }
-      },
-      {
-        '@type': 'Question',
-        name: `¿Cuánto tiempo tarda el envío del Army Bomb a ${cfg.country}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `El envío del Army Bomb BTS a ${cfg.country} tarda entre 7 y 21 días hábiles desde Corea del Sur vía DHL Express. La preventa actual tiene fecha estimada de envío en junio de 2026.`
-        }
-      },
-      {
-        '@type': 'Question',
-        name: `¿Quién paga los impuestos de aduana en ${cfg.country}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `El cliente es responsable de los aranceles e impuestos de aduana que cobre DHL en ${cfg.country} al momento de la entrega. Este es el segundo pago del sistema y varía según el valor declarado y las regulaciones locales.`
-        }
-      },
-      {
-        '@type': 'Question',
-        name: '¿Qué accesorios incluye el Army Bomb Ver.4?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'El Army Bomb Ver.4 oficial incluye el light stick. De forma opcional puedes agregar accesorios oficiales: Cradle (soporte) por $22 USD, Parts BTS ver. por $13 USD y Parts ARMY ver. por $13 USD. Todos pueden enviarse juntos en el mismo paquete.'
-        }
-      },
-      {
-        '@type': 'Question',
-        name: '¿Es el Army Bomb un producto oficial de BTS?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Sí. El Army Bomb Ver.4 es 100% oficial de BTS, fabricado por HYBE Corporation y vendido exclusivamente a través de Weverse Shop. Nosotros somos un servicio independiente de Personal Shopper que gestiona la compra para fans en Latinoamérica.'
-        }
+    mainEntity: allFAQ.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer
       }
-    ]
+    }))
   }
 
   const breadcrumb = {
@@ -260,12 +191,8 @@ export default function JsonLdProduct({
     '@id': `${pageUrl}#service`,
     name: `Servicio Personal Shopper Army Bomb BTS — ${cfg.country}`,
     serviceType: 'Personal Shopper Internacional',
-    description: `Servicio profesional de Personal Shopper para adquirir el Army Bomb BTS Ver.4 desde Weverse y enviarlo a ${cfg.country} con gestión completa de importación.`,
-    provider: {
-      '@type': 'Organization',
-      name: SITE_INFO.legalName,
-      url: SITE_URL
-    },
+    description: `Servicio profesional de Personal Shopper para adquirir el Army Bomb BTS Ver.4 desde Weverse y enviarlo a ${cfg.country} con gestión completa de importación. ${content.transitText}`,
+    provider: { '@id': `${SITE_URL}/#organization` },
     areaServed: {
       '@type': 'Country',
       name: cfg.country,
@@ -276,12 +203,7 @@ export default function JsonLdProduct({
       serviceUrl: pageUrl,
       servicePhone: SITE_INFO.whatsapp
     },
-    offers: {
-      '@type': 'Offer',
-      price: totalPrice,
-      priceCurrency: 'USD',
-      url: pageUrl
-    }
+    offers: { '@id': `${pageUrl}#offer` }
   }
 
   const webpage = {
@@ -289,15 +211,10 @@ export default function JsonLdProduct({
     '@type': 'WebPage',
     '@id': `${pageUrl}#webpage`,
     url: pageUrl,
-    name: `Army Bomb BTS ${cfg.country} | Precio ${cfg.basePrice} | Compra Segura 2026`,
-    description: `Compra el Army Bomb BTS Ver.4 desde ${cfg.country}. Servicio Personal Shopper desde ${cfg.basePrice} USD con envío internacional incluido.`,
+    name: `Army Bomb BTS ${cfg.country} 2026 — Precio ${cfg.basePrice} y Envío DHL`,
+    description: `Compra el Army Bomb BTS Ver.4 desde ${cfg.country}. Servicio Personal Shopper desde ${cfg.basePrice} con envío internacional DHL Express incluido. ${content.transitText}`,
     inLanguage: cfg.locale,
-    isPartOf: {
-      '@type': 'WebSite',
-      '@id': `${SITE_URL}#website`,
-      url: SITE_URL,
-      name: SITE_INFO.name
-    },
+    isPartOf: { '@id': `${SITE_URL}/#website` },
     primaryImageOfPage: {
       '@type': 'ImageObject',
       url: productImage
